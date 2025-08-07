@@ -4,7 +4,7 @@
 
 ## 🎬 Live Demo
 
-> *(Add your hosted URL here – e.g. Netlify, Vercel, GitHub Pages)*
+> https://cine-mate-black.vercel.app/
 
 ## 🚀 Project Overview
 
