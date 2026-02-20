@@ -1,12 +1,30 @@
-# React + Vite
+# CineMate
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+CineMate is a React + Vite movie app powered by TMDB, now with a quick AI recommendation MVP.
 
-Currently, two official plugins are available:
+## Features
+- Search movies from TMDB
+- Browse popular movies
+- Filter by genre
+- Random movie suggestion
+- **AI "What to watch tonight" suggestions using Gemini**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Environment variables
+Create a `.env` file in `cineMate/`:
 
-## Expanding the ESLint configuration
+```env
+VITE_TMDB_API_KEY=your_tmdb_key
+VITE_GEMINI_API_KEY=your_gemini_key
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Run
+```bash
+npm install
+npm run dev
+```
+
+## Build & lint
+```bash
+npm run lint
+npm run build
+```
