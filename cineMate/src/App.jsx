@@ -1,6 +1,6 @@
-// src/App.jsx
 import React, { useEffect, useState } from 'react';
 import { getPopularMovies, searchMovies } from './services/tmdb';
+import { getAiMovieRecommendations } from './services/gemini';
 import MovieCard from './components/MovieCard';
 
 const App = () => {
@@ -8,6 +8,11 @@ const App = () => {
   const [query, setQuery] = useState('');
   const [genres, setGenres] = useState([]);
   const [selectedGenre, setSelectedGenre] = useState('');
+
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState('');
+  const [aiRecommendations, setAiRecommendations] = useState([]);
 
   const fetchGenres = async () => {
     const res = await fetch(
@@ -66,11 +71,77 @@ const App = () => {
     }
   };
 
+  const handleAiRecommendations = async (e) => {
+    e.preventDefault();
+
+    if (!aiPrompt.trim()) {
+      setAiError('Please enter your mood or preferences for recommendations.');
+      return;
+    }
+
+    setAiLoading(true);
+    setAiError('');
+
+    try {
+      const recommendations = await getAiMovieRecommendations(aiPrompt);
+      setAiRecommendations(recommendations);
+    } catch (error) {
+      setAiRecommendations([]);
+      setAiError(
+        error.message ||
+          'Could not fetch AI recommendations. Check Gemini API key and try again.'
+      );
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-purple-50 p-6 md:p-12 font-poppins">
       <h1 className="text-5xl md:text-6xl font-extrabold text-center text-gradient bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-blue-500 mb-12">
         🎥 CineMate
       </h1>
+
+      <div className="bg-white/90 rounded-3xl p-6 md:p-8 shadow-lg mb-12 max-w-4xl mx-auto">
+        <h2 className="text-2xl font-bold text-gray-800 mb-2">🤖 What to watch tonight</h2>
+        <p className="text-gray-600 mb-4">
+          Share your mood in English + mixed language (example: "I want chill rom-com,
+          thoda light, no horror").
+        </p>
+
+        <form onSubmit={handleAiRecommendations} className="flex flex-col md:flex-row gap-3">
+          <input
+            type="text"
+            value={aiPrompt}
+            onChange={(event) => setAiPrompt(event.target.value)}
+            placeholder="Describe your mood and preferences..."
+            className="flex-1 px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
+          />
+          <button
+            type="submit"
+            disabled={aiLoading}
+            className="px-6 py-3 bg-purple-600 text-white rounded-2xl hover:bg-purple-700 disabled:opacity-60"
+          >
+            {aiLoading ? 'Finding...' : 'Get AI Picks'}
+          </button>
+        </form>
+
+        {aiError ? <p className="text-red-600 mt-3">{aiError}</p> : null}
+
+        {aiRecommendations.length > 0 ? (
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {aiRecommendations.map((item, index) => (
+              <div key={`${item.title}-${index}`} className="rounded-2xl border border-purple-100 p-4 bg-purple-50">
+                <h3 className="text-lg font-semibold text-gray-800">
+                  {item.title} ({item.year})
+                </h3>
+                <p className="text-sm text-gray-600 mt-1">🎭 {item.genre}</p>
+                <p className="text-sm text-gray-700 mt-2">{item.why}</p>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
 
       {/* Search & Suggestion Controls */}
       <div className="flex flex-col lg:flex-row justify-center items-center gap-6 mb-10">
